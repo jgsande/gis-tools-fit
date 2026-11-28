@@ -92,7 +92,7 @@ enum FITTestBuilder {
     }
 
     static func compressedHeader(local: Int, offset: UInt8) -> UInt8 {
-        0xC0 | (UInt8(local & 0x01) << 5) | (offset & 0x1F)
+        0x80 | (UInt8(local & 0x03) << 5) | (offset & 0x1F)
     }
 
     // MARK: - File assembly
