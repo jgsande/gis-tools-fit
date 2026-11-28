@@ -93,6 +93,12 @@ public enum FIT {
     /// - Parameter string: The ISO 8601 date string.
     /// - Returns: The parsed date, or `nil` when the string is invalid.
     public static func date(fromISO8601 string: String) -> Date? {
+        if #available(watchOS 8, *) {
+            if let date = try? ISO8601Styles.fractional.parse(string) {
+                return date
+            }
+            return try? ISO8601Styles.plain.parse(string)
+        }
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         if let date = fractional.date(from: string) {
@@ -105,6 +111,9 @@ public enum FIT {
 
     /// Converts a Date to an ISO8601 string (with fractional seconds).
     public static func iso8601String(from date: Date) -> String {
+        if #available(watchOS 8, *) {
+            return ISO8601Styles.fractional.format(date)
+        }
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return formatter.string(from: date)
@@ -131,4 +140,10 @@ public enum FIT {
         return Int32(clamped)
     }
 
+}
+
+@available(watchOS 8, *)
+private enum ISO8601Styles {
+    static let fractional = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    static let plain = Date.ISO8601FormatStyle()
 }
