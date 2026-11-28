@@ -64,7 +64,7 @@ enum FITDecoder {
 
         while decoder.position < decoder.dataEnd {
             let byte = try decoder.peekByte()
-            if (byte & 0xC0) == 0xC0 {
+            if (byte & 0x80) == 0x80 {
                 try decoder.decodeCompressedTimestampMessage(&messages)
             }
             else if (byte & 0x40) == 0x40 {
@@ -253,11 +253,11 @@ enum FITDecoder {
 
         mutating func decodeCompressedTimestampMessage(_ messages: inout [RawMessage]) throws {
             // Compressed timestamp header:
-            // bits 7-6 = 11 (compressed timestamp marker)
-            // bit 5 = local_mesg_num (only 1 bit, so 0 or 1)
+            // bit 7 = 1 (compressed timestamp marker)
+            // bits 6-5 = local_mesg_num (0 to 3)
             // bits 4-0 = time_offset
             let header = try readByte()
-            let localNum = Int((header >> 5) & 0x01)
+            let localNum = Int((header >> 5) & 0x03)
             let timeOffset = header & 0x1F
 
             guard let def = definitions[localNum] else {
